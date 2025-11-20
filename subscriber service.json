@@ -1,0 +1,1201 @@
+{
+  "name": "subscriber service",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "d88fb268-a896-43c2-aa07-5daaa0db01c8",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        600,
+        800
+      ],
+      "typeVersion": 1.2
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appt6Vcx5bT7GPMxb",
+          "mode": "list",
+          "cachedResultName": "Sceduled Emails",
+          "cachedResultUrl": "https://airtable.com/appt6Vcx5bT7GPMxb"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblYpyHzq18sx2ltR",
+          "mode": "list",
+          "cachedResultName": "Table 1",
+          "cachedResultUrl": "https://airtable.com/appt6Vcx5bT7GPMxb/tblYpyHzq18sx2ltR"
+        },
+        "filterByFormula": "AND({Status} = 'active', {Interval} = 'daily')",
+        "options": {}
+      },
+      "id": "01e150c8-9ef1-4fac-9969-db4256cdce87",
+      "name": "Search daily",
+      "type": "n8n-nodes-base.airtable",
+      "position": [
+        860,
+        800
+      ],
+      "typeVersion": 2.1,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "o3vMW79vQsELBuVn",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appt6Vcx5bT7GPMxb",
+          "mode": "list",
+          "cachedResultName": "Sceduled Emails",
+          "cachedResultUrl": "https://airtable.com/appt6Vcx5bT7GPMxb"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblYpyHzq18sx2ltR",
+          "mode": "list",
+          "cachedResultName": "Table 1",
+          "cachedResultUrl": "https://airtable.com/appt6Vcx5bT7GPMxb/tblYpyHzq18sx2ltR"
+        },
+        "filterByFormula": "=AND(\n {Status} = 'active', \n {Interval} = 'weekly', \n {Last Sent} <= DATEADD(TODAY(), -7, 'days')\n)",
+        "options": {}
+      },
+      "id": "d78b943d-3809-435c-86b8-de8e9edd5ac0",
+      "name": "Search weekly",
+      "type": "n8n-nodes-base.airtable",
+      "position": [
+        860,
+        980
+      ],
+      "typeVersion": 2.1,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "o3vMW79vQsELBuVn",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Subscribe Form').item.json.email }}",
+        "subject": "Learn something every day confirmation",
+        "message": "=This is to confirm your request to subscribe to \"Learn something every day!\" - a free service to send you facts about your favourite topics.\n\nTopic: {{ $('Subscribe Form').item.json.topic }}\nSchedule: {{ $('Subscribe Form').item.json.frequency }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "c206b996-e603-4d0e-8e95-f1c1e2d4860c",
+      "name": "confirmation email1",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        1040,
+        140
+      ],
+      "webhookId": "dd8bd6df-2013-4f8d-a2cc-cd9b3913e3d2",
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Y2mbI7srizCfDIFW",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b28a0142-a028-471a-8180-9883e930feea",
+              "name": "email",
+              "type": "string",
+              "value": "={{ $json.Email }}"
+            },
+            {
+              "id": "970f5495-05df-42b6-a422-b2ac27f8eb95",
+              "name": "topic",
+              "type": "string",
+              "value": "={{ $json.Topic }}"
+            },
+            {
+              "id": "e871c431-948f-4b80-aa17-1e4266674663",
+              "name": "interval",
+              "type": "string",
+              "value": "={{ $json.Interval }}"
+            },
+            {
+              "id": "9b72597d-1446-4ef3-86e5-0a071c69155b",
+              "name": "id",
+              "type": "string",
+              "value": "={{ $json.id }}"
+            },
+            {
+              "id": "b17039c2-14a2-4811-9528-88ae963e44f7",
+              "name": "created_at",
+              "type": "string",
+              "value": "={{ $json.Created }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0158452e-e068-49cc-b8b9-203011aa7dd9",
+      "name": "Create Event",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1400,
+        800
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "formTitle": "Unsubscribe from Learn Something Every Day",
+        "formDescription": "We're sorry to see you go! Please take a moment to help us improve the service.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "ID",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Reason For Unsubscribe",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Emails not relevant"
+                  },
+                  {
+                    "option": "Too many Emails"
+                  },
+                  {
+                    "option": "I did not sign up to this service"
+                  }
+                ]
+              },
+              "multiselect": true
+            }
+          ]
+        },
+        "options": {
+          "path": "free-factoids-unsubscribe"
+        }
+      },
+      "id": "121f7684-7949-45b3-8113-230b00a01e84",
+      "name": "Unsubscribe Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "position": [
+        600,
+        480
+      ],
+      "webhookId": "e64db96d-5e61-40d5-88fb-761621a829ab",
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "mode": "list",
+          "value": "appL3dptT6ZTSzY9v",
+          "cachedResultUrl": "https://airtable.com/appL3dptT6ZTSzY9v",
+          "cachedResultName": "Scheduled Emails"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "tblzR9vSuFUzlQNMI",
+          "cachedResultUrl": "https://airtable.com/appL3dptT6ZTSzY9v/tblzR9vSuFUzlQNMI",
+          "cachedResultName": "Table 1"
+        },
+        "filterByFormula": "=AND(\n {Status} = 'active', \n {Interval} = 'surprise'\n)",
+        "options": {}
+      },
+      "id": "eebf9f38-5d18-43f9-8075-decb556f43e7",
+      "name": "Search surprise",
+      "type": "n8n-nodes-base.airtable",
+      "position": [
+        860,
+        1160
+      ],
+      "typeVersion": 2.1,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "o3vMW79vQsELBuVn",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "9aaf9ae2-8f96-443a-8294-c04270296b22",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.should_send }}",
+              "rightValue": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2b252a6a-15a8-4852-9cc2-13a56870c466",
+      "name": "Should Send = True",
+      "type": "n8n-nodes-base.filter",
+      "position": [
+        1220,
+        1160
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const luckyPick = Math.floor(Math.random() * 10) + 1;\n$input.item.json.should_send = luckyPick == 8;\nreturn $input.item;"
+      },
+      "id": "88547564-ba71-46e3-a7e8-d3797b7f8b25",
+      "name": "Should Send?",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1040,
+        1160
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "appt6Vcx5bT7GPMxb",
+          "mode": "id"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblYpyHzq18sx2ltR",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email": "={{ $json.email }}",
+            "Status": "active",
+            "Interval": "={{ $json.frequency }}",
+            "Start day": "monday",
+            "Topic": "={{ $json.topic }}",
+            "Name": "Habtemariam"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "active",
+                  "value": "active"
+                },
+                {
+                  "name": "off",
+                  "value": "off"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Interval",
+              "displayName": "Interval",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "daily",
+                  "value": "daily"
+                },
+                {
+                  "name": "weekly",
+                  "value": "weekly"
+                },
+                {
+                  "name": "surprise me",
+                  "value": "surprise me"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Start day",
+              "displayName": "Start day",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "monday",
+                  "value": "monday"
+                },
+                {
+                  "name": "tuesday",
+                  "value": "tuesday"
+                },
+                {
+                  "name": "friday",
+                  "value": "friday"
+                },
+                {
+                  "name": "wendsday",
+                  "value": "wendsday"
+                },
+                {
+                  "name": "tursday",
+                  "value": "tursday"
+                },
+                {
+                  "name": "saterday",
+                  "value": "saterday"
+                },
+                {
+                  "name": "sunday",
+                  "value": "sunday"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "created",
+              "displayName": "created",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last modified",
+              "displayName": "last modified",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "last sent",
+              "displayName": "last sent",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "a07a5836-4c0b-4b00-a7e1-a608181b2191",
+      "name": "Create Subscriber",
+      "type": "n8n-nodes-base.airtable",
+      "position": [
+        860,
+        140
+      ],
+      "typeVersion": 2.1,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "o3vMW79vQsELBuVn",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "mode": "list",
+          "value": "appL3dptT6ZTSzY9v",
+          "cachedResultUrl": "https://airtable.com/appL3dptT6ZTSzY9v",
+          "cachedResultName": "Scheduled Emails"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "tblzR9vSuFUzlQNMI",
+          "cachedResultUrl": "https://airtable.com/appL3dptT6ZTSzY9v/tblzR9vSuFUzlQNMI",
+          "cachedResultName": "Table 1"
+        },
+        "columns": {
+          "value": {
+            "id": "={{ $json.ID }}",
+            "Status": "inactive"
+          },
+          "schema": [
+            {
+              "id": "id",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "readOnly": true,
+              "required": false,
+              "displayName": "id",
+              "defaultMatch": true
+            },
+            {
+              "id": "Name",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "readOnly": false,
+              "required": false,
+              "displayName": "Name",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "readOnly": false,
+              "required": false,
+              "displayName": "Email",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "type": "options",
+              "display": true,
+              "options": [
+                {
+                  "name": "inactive",
+                  "value": "inactive"
+                },
+                {
+                  "name": "active",
+                  "value": "active"
+                }
+              ],
+              "removed": false,
+              "readOnly": false,
+              "required": false,
+              "displayName": "Status",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Interval",
+              "type": "options",
+              "display": true,
+              "options": [
+                {
+                  "name": "daily",
+                  "value": "daily"
+                },
+                {
+                  "name": "weekly",
+                  "value": "weekly"
+                }
+              ],
+              "removed": true,
+              "readOnly": false,
+              "required": false,
+              "displayName": "Interval",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Start Day",
+              "type": "options",
+              "display": true,
+              "options": [
+                {
+                  "name": "Mon",
+                  "value": "Mon"
+                },
+                {
+                  "name": "Tue",
+                  "value": "Tue"
+                },
+                {
+                  "name": "Wed",
+                  "value": "Wed"
+                },
+                {
+                  "name": "Thu",
+                  "value": "Thu"
+                },
+                {
+                  "name": "Fri",
+                  "value": "Fri"
+                },
+                {
+                  "name": "Sat",
+                  "value": "Sat"
+                },
+                {
+                  "name": "Sun",
+                  "value": "Sun"
+                }
+              ],
+              "removed": true,
+              "readOnly": false,
+              "required": false,
+              "displayName": "Start Day",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Topic",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "readOnly": false,
+              "required": false,
+              "displayName": "Topic",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Created",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "readOnly": true,
+              "required": false,
+              "displayName": "Created",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last Modified",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "readOnly": true,
+              "required": false,
+              "displayName": "Last Modified",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "id"
+          ]
+        },
+        "options": {}
+      },
+      "id": "b188c051-6201-4ed2-b638-61a6691971b4",
+      "name": "Update Subscriber",
+      "type": "n8n-nodes-base.airtable",
+      "position": [
+        860,
+        480
+      ],
+      "typeVersion": 2.1,
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "o3vMW79vQsELBuVn",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "### 4. Using Subworkflows to run executions concurrently\nThis configuration is desired when sequential execution is slow and unnecessary. Also if one email fails, it doesn't fail the execution for everyone else.",
+        "height": 173,
+        "width": 335,
+        "color": 7
+      },
+      "id": "eb12319a-4ed3-4eaa-9d46-bbc695f35bc9",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1320,
+        600
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### 1. Subscribe flow\nUse a form to allow users to subscribe to the service.",
+        "height": 80,
+        "width": 380,
+        "color": 7
+      },
+      "id": "c220d2e1-6207-4eef-9eec-69acb09e3697",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        600,
+        20
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### 2. Unsubscribe flow\n* Uses Form's pre-fill field feature to identify user\n* Doesn't use \"email\" as identifier so you can't unsubscribe others",
+        "height": 115,
+        "width": 355,
+        "color": 7
+      },
+      "id": "741f2ab1-32f4-4859-ab32-d93e32de67a6",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        600,
+        340
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### 3. Scheduled Trigger\n* Runs every day at 9am\n* Handles all 3 frequency types\n* Send emails concurrently",
+        "height": 114,
+        "width": 347,
+        "color": 7
+      },
+      "id": "505edbfe-b9b8-46e1-a8cb-27579ee0b5e3",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        600,
+        660
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "formTitle": "Learn something every day!",
+        "formDescription": "Get a fact a day (or week) about any subject sent to your inbox.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "topic",
+              "fieldType": "textarea",
+              "placeholder": "What topic(s) would you like to learn about?",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "email",
+              "fieldType": "email",
+              "placeholder": "eg. jim@example.com",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "frequency",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "daily"
+                  },
+                  {
+                    "option": "weekly"
+                  },
+                  {
+                    "option": "surprise me"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false,
+          "path": "free-factoids-subscribe",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Thanks! Your factoid is on its way!"
+            }
+          }
+        }
+      },
+      "id": "716549dd-18d7-4b0e-b02a-fbecdeea7357",
+      "name": "Subscribe Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "position": [
+        600,
+        140
+      ],
+      "webhookId": "c6abe3e3-ba87-4124-a227-84e253581b58",
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "content": "## Try It Out!\n\n### This n8n templates demonstrates how to build a simple subscriber service entirely in n8n using n8n forms as a frontend, n8n generally as the backend and Airtable as the storage layer.\n\nThis template in particular shows a fully automated service to send automated messages containing facts about a topic the user requested for.\n\n### How it works\n* An n8n form is setup up to allow users to subscribe with a desired topic and interval of which to recieve messages via n8n forms which is then added to the Airtable.\n* A scheduled trigger is executed every morning and searches for subscribers to send messages for based on their desired intervals.\n* Once found, Subscribers are sent to a subworkflow which performs the text content generation via an AI agent and also uses a vision model to generate an image.\n* Both are attached to an email which is sent to the subscriber. This email also includes an unsubscribe link.\n* The unsubscribe flow works similarly via n8n form interface which when submitted disables further scheduled emails to the user.\n\n",
+        "height": 580,
+        "width": 500
+      },
+      "id": "db87838b-6eda-4b9c-bfba-6178a1005d8d",
+      "name": "Sticky Note7",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        20,
+        160
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "62a684fb-16f9-4326-8eeb-777d604b305a",
+              "name": "to",
+              "type": "string",
+              "value": "={{ $('Execution Data').item.json.email }}"
+            },
+            {
+              "id": "4270849e-c805-4580-9088-e8d1c3ef2fb4",
+              "name": "subject",
+              "type": "string",
+              "value": "={{ $('Execution Data').item.json.topic }}"
+            },
+            {
+              "id": "81d0e897-2496-4a3c-b16c-9319338f899f",
+              "name": "message",
+              "type": "string",
+              "value": "=<p>\n<strong>You asked about \"{{ $('Execution Data').first().json.topic.replace('\"','') }}\"</strong>\n</p>\n<p>\n<i>{{ $json.output }}</i>\n</p>"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "2106cf83-43e1-4a0b-a624-53ea72fdabf5",
+      "name": "Set Email Vars",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        2560,
+        920
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "dataToSave": {
+          "values": [
+            {
+              "key": "email",
+              "value": "={{ $json.email }}"
+            }
+          ]
+        }
+      },
+      "id": "fedfbc5b-800f-4ad2-8f95-cc3d449c96d5",
+      "name": "Execution Data",
+      "type": "n8n-nodes-base.executionData",
+      "position": [
+        1700,
+        840
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "=scheduled_send_{{ $json.email }}"
+      },
+      "id": "1d0db5cf-a606-46cb-94b8-08ae72361370",
+      "name": "Window Buffer Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "position": [
+        2100,
+        1120
+      ],
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {},
+      "id": "ed0997f2-507e-48c1-a52a-b9e535f59fe8",
+      "name": "Wikipedia",
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "position": [
+        2260,
+        1140
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Generate an new factoid on the following topic: \"{{ $json.topic.replace('\"','') }}\"\nEnsure it is unique and not one generated previously.",
+        "options": {}
+      },
+      "id": "56d3d19a-7996-4de0-97ee-c22ec243ea66",
+      "name": "Content Generation Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        1960,
+        860
+      ],
+      "typeVersion": 1.7
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "id": "5a658a44-8bdd-4cbf-905b-c9204b0fb23a",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "position": [
+        1980,
+        1060
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "groqApi": {
+          "id": "hNhmZ3ZdG4TtILhP",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "message": "=<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n <meta charset=\"UTF-8\">\n <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n <title>{{ $json.subject }}</title>\n</head>\n<body>\n {{ $json.message }}\n</body>\n</html>\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "32bdcb27-45a7-4b67-8c1c-ec2663f5fe1c",
+      "name": "Send Message",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        2880,
+        920
+      ],
+      "webhookId": "dd8bd6df-2013-4f8d-a2cc-cd9b3913e3d2",
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Y2mbI7srizCfDIFW",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "### 5. Use Execution Data to Filter Logs\nIf you've registered for community+ or are on n8n cloud, best practice is to use execution node to allow filtering of execution logs.",
+        "height": 113,
+        "width": 335,
+        "color": 7
+      },
+      "id": "22273029-6647-40a5-9ed0-b94cf4e6561c",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1560,
+        1020
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "### 7. Send Email to User\nFinally, send a message to the user with both text and image.\nLog the event in the Airtable for later analysis if required.\n",
+        "height": 120,
+        "width": 460,
+        "color": 7
+      },
+      "id": "de875e4d-6dcd-4086-9279-799c75b9789c",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2540,
+        760
+      ],
+      "typeVersion": 1
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Create Event": {
+      "main": [
+        [
+          {
+            "node": "Execution Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search daily": {
+      "main": [
+        [
+          {
+            "node": "Create Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Should Send?": {
+      "main": [
+        [
+          {
+            "node": "Should Send = True",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search weekly": {
+      "main": [
+        [
+          {
+            "node": "Create Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subscribe Form": {
+      "main": [
+        [
+          {
+            "node": "Create Subscriber",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search surprise": {
+      "main": [
+        [
+          {
+            "node": "Should Send?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Search surprise",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Search daily",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Search weekly",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unsubscribe Form": {
+      "main": [
+        [
+          {
+            "node": "Update Subscriber",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Subscriber": {
+      "main": [
+        [
+          {
+            "node": "confirmation email1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Should Send = True": {
+      "main": [
+        [
+          {
+            "node": "Create Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Email Vars": {
+      "main": [
+        [
+          {
+            "node": "Send Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execution Data": {
+      "main": [
+        [
+          {
+            "node": "Content Generation Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Content Generation Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "Content Generation Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Content Generation Agent": {
+      "main": [
+        [
+          {
+            "node": "Set Email Vars",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Content Generation Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Message": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "84612c8a-f596-4f98-9ab4-fa661d1c4efc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4644d07de3f01d23d3a3ec0b6d48b01f25449a71cc7d3500001f6589a6b54ab9"
+  },
+  "id": "wJJYhU4UW0QY9RHB",
+  "tags": []
+}

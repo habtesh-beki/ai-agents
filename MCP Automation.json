@@ -1,0 +1,1521 @@
+{
+  "name": "MCP Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "telegram-message",
+        "options": {}
+      },
+      "id": "7e1e107e-1ce3-449e-908b-e8bb639fe24e",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        760,
+        80
+      ],
+      "webhookId": "7d0b301d-c06c-4945-9a15-0cec3204320e",
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.message.text }}",
+        "options": {
+          "systemMessage": "You are a personal AI assistant. You are connected to the following tools in MCP servers:\n- google calendar\n- google drive\n- gmail\n- utility tools like view current datetime, http request to search the web, download files and images\n\nAlways use the \"Format Date Time\" tool when the user's query involves scheduling, deadlines, time comparisons, or creating calendar events. Never assume today's date. Always ask user if you're unsure about anything, dont assume.\n\nYou will receive a telegram message containing the text\n"
+        }
+      },
+      "id": "30751173-c676-4069-a1f1-46614380a3dd",
+      "name": "AI Agent1",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        1360,
+        80
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "id": "53ebf833-a992-4c68-a506-05dc457bcf88",
+      "name": "OpenAI Chat Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        900,
+        280
+      ],
+      "typeVersion": 1.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "av7FHnoOJrBy65lF",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Update the description, date, time and summary of an event in Google Calendar",
+        "operation": "update",
+        "calendar": {
+          "__rl": true,
+          "value": "habteshbeki@gmail.com",
+          "mode": "list",
+          "cachedResultName": "habteshbeki@gmail.com"
+        },
+        "eventId": "={{ $fromAI(\"EVENT_ID\", \"id of the event that wants to be deleted\", \"string\") }}",
+        "updateFields": {
+          "description": "={{ $fromAI(\"event_description\", \"The event description\", \"string\") }}",
+          "end": "={{ $fromAI(\"end\", \"End of the event with date, time and local timezone \", \"string\") }}",
+          "start": "={{ $fromAI(\"start\", \"Start of the event with date, time and local timezone\", \"string\") }}",
+          "summary": "={{ $fromAI(\"event_title\", \"The event title\", \"string\") }}"
+        }
+      },
+      "id": "54d8d4e6-26f0-4ee8-b7f3-ef4080c07d7d",
+      "name": "UpdateEvent",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "position": [
+        940,
+        1220
+      ],
+      "typeVersion": 1.3,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "JTdl485uyD3NrNNV",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "habteshbeki@gmail.com",
+          "mode": "list",
+          "cachedResultName": "habteshbeki@gmail.com"
+        },
+        "eventId": "={{ $fromAI('Event_ID', 'id of the event that wants to be deleted', 'string') }}",
+        "options": {}
+      },
+      "id": "7c09c74a-9066-43cc-89bc-d44fffd55bc6",
+      "name": "DeleteEvent",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "position": [
+        820,
+        1240
+      ],
+      "typeVersion": 1.3,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "JTdl485uyD3NrNNV",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "personal-calendar"
+      },
+      "id": "dc1374a0-06e5-4112-a6ef-1fa2245bdaf6",
+      "name": "Google Calendar MCP",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "position": [
+        920,
+        1000
+      ],
+      "webhookId": "f9d9d5ea-6f83-42c8-ae50-ee6c71789bca",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Google Calendar MCP tools",
+        "height": 440,
+        "width": 620,
+        "color": 5
+      },
+      "id": "84f7b32e-431b-4110-8246-96c8eada604c",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        660,
+        940
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Google Mail MCP tools",
+        "height": 900,
+        "width": 900,
+        "color": 5
+      },
+      "id": "f369f235-24e8-420c-89ff-8e3505a15218",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1980,
+        460
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Get recent email messages in Gmail",
+        "operation": "getAll",
+        "filters": {}
+      },
+      "id": "f381bebf-84d1-47cd-9f2d-8000d2d7bad3",
+      "name": "Get many messages in Gmail",
+      "type": "n8n-nodes-base.gmailTool",
+      "position": [
+        2060,
+        760
+      ],
+      "webhookId": "cd12e91c-ed46-40f4-8540-6ace25c53a38",
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "nXZ5Rxnvo66FXzLz",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sseEndpoint": "http://localhost:5678/mcp/personal-email/sse",
+        "include": "selected"
+      },
+      "id": "daaa962c-8593-49e6-a614-284dcedcb61d",
+      "name": "personal email",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "position": [
+        1600,
+        320
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "jsCode": "const maxLength = 2000;\nconst fullText = $input.first().json.output;\n\nconst messages = [];\nfor (let i = 0; i < fullText.length; i += maxLength) {\n  messages.push({ content: fullText.slice(i, i + maxLength) });\n}\n\nreturn messages;\n"
+      },
+      "id": "8c5af48d-cbc2-4a40-9733-50dbabfcdf1e",
+      "name": "Code",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        2180,
+        80
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "content": "## utility tools",
+        "height": 440,
+        "width": 620,
+        "color": 5
+      },
+      "id": "9c008481-e80f-4542-99d8-f530a43918ea",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        660,
+        460
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "toolDescription": "Makes an HTTP request to browse a URL and returns the response data. ",
+        "url": "={{ $fromAI('URL', `url to search the web, download an image or download a document`, 'string') }}",
+        "options": {}
+      },
+      "id": "3386bae8-3982-4b2f-9f4b-8c51d6c2f30f",
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "position": [
+        1000,
+        760
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "content": "## Google Drive MCP",
+        "height": 900,
+        "width": 620,
+        "color": 5
+      },
+      "id": "526f5b51-09e9-47d8-8776-d5fc50b4e7a0",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1320,
+        460
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "path": "personal-email"
+      },
+      "id": "34606eb0-4760-4c40-a6f4-96e87b2f60e8",
+      "name": "Google Mail MCP tools",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "position": [
+        2080,
+        540
+      ],
+      "webhookId": "f9d9d5ea-6f83-42c8-ae50-ee6c71789bca",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "path": "utility-tools"
+      },
+      "id": "a5595f68-74e4-4c6a-89dd-cd267662a028",
+      "name": "utility tools",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "position": [
+        800,
+        540
+      ],
+      "webhookId": "f9d9d5ea-6f83-42c8-ae50-ee6c71789bca",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "sseEndpoint": "http://localhost:5678/mcp/utility-tools/sse",
+        "include": "selected"
+      },
+      "id": "692a3be4-0374-4480-bbe0-a7356fec3466",
+      "name": "utility tools1",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "position": [
+        1940,
+        320
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "path": "personal-google-drive"
+      },
+      "id": "dbd545ff-4197-4ec3-a035-f18f4e1d3d21",
+      "name": "Google Drive MCP",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "position": [
+        1500,
+        540
+      ],
+      "webhookId": "f9d9d5ea-6f83-42c8-ae50-ee6c71789bca",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "queryString": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Search_Query', `name of the folder or file to search for`, 'string') }}",
+        "filter": {},
+        "options": {}
+      },
+      "id": "b86f46a9-783c-4200-b3ed-77630cb49e98",
+      "name": "Search files and folders in Google Drive",
+      "type": "n8n-nodes-base.googleDriveTool",
+      "position": [
+        1380,
+        1160
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "f9wxaVJD1SMPeUSq",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "9856b973-be96-4e93-878f-46dc244bd52b",
+      "name": "Think",
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "position": [
+        2280,
+        320
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 440,
+        "width": 2240,
+        "color": 4
+      },
+      "id": "17639ce1-a352-40d3-8011-676f62834bbc",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        640,
+        0
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Upload file in Google Drive",
+        "name": "={{ $fromAI(\"file_name\", \"The name of the file\", \"string\") }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Parent_Folder', `folder of the uploaded file, use 'root' by default unless mentioned otherwise`, 'string') }}"
+        },
+        "options": {}
+      },
+      "id": "99197702-436b-4b95-865f-676b921c0654",
+      "name": "Upload file in Google Drive",
+      "type": "n8n-nodes-base.googleDriveTool",
+      "position": [
+        1400,
+        760
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "f9wxaVJD1SMPeUSq",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "share",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('File', `file id that wants to be shared`, 'string') }}"
+        },
+        "permissionsUi": {
+          "permissionsValues": {
+            "role": "reader",
+            "type": "user",
+            "emailAddress": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Email_Address', `email of the user who we want to share a read only access to the file`, 'string') }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "0e35b754-f6d5-406a-989b-3d31970c6470",
+      "name": "Share file in Google Drive",
+      "type": "n8n-nodes-base.googleDriveTool",
+      "position": [
+        1580,
+        760
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "f9wxaVJD1SMPeUSq",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "move",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('File', `file id of the document that we want to move`, 'string') }}"
+        },
+        "driveId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Parent_Drive', `parent drive id of the destination where we want to move the folder to`, 'string') }}"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Parent_Folder', `parent folder id of the destination where we want to move the folder to`, 'string') }}"
+        }
+      },
+      "id": "ad74cb1b-7362-4dad-852a-7e8e5cf7930b",
+      "name": "Move file in Google Drive",
+      "type": "n8n-nodes-base.googleDriveTool",
+      "position": [
+        1760,
+        760
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "f9wxaVJD1SMPeUSq",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('File', `id of the file that wants to be downloaded`, 'string') }}"
+        },
+        "options": {}
+      },
+      "id": "3b96284c-ba77-47b4-a8ab-28fd89022e1a",
+      "name": "Download file in Google Drive",
+      "type": "n8n-nodes-base.googleDriveTool",
+      "position": [
+        1400,
+        960
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "f9wxaVJD1SMPeUSq",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "name": "={{ $fromAI(\"folder_name\", \"Name of the folder that wants to be created\", \"string\") }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "id": "dc38969f-c096-46fa-9f8a-e063c84e9f9b",
+      "name": "Create folder in Google Drive",
+      "type": "n8n-nodes-base.googleDriveTool",
+      "position": [
+        1600,
+        960
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "f9wxaVJD1SMPeUSq",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "operation": "share",
+        "folderNoRootId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Folder', `id of the folder that wants to be shared`, 'string') }}"
+        },
+        "permissionsUi": {
+          "permissionsValues": {
+            "role": "reader",
+            "type": "user",
+            "emailAddress": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Email_Address', `email of the person that we want to share the google drive folder to`, 'string') }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "980dddb2-55df-455c-b0b2-ba89fb35b4ae",
+      "name": "Share folder in Google Drive",
+      "type": "n8n-nodes-base.googleDriveTool",
+      "position": [
+        1780,
+        960
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "f9wxaVJD1SMPeUSq",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Get shared drive in Google Drive",
+        "resource": "drive",
+        "operation": "get",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "0ANDMDFgYA6nqUk9PVA"
+        },
+        "options": {}
+      },
+      "id": "f77c967e-fbcf-4220-97b2-e2bfc761fb32",
+      "name": "Get shared drive in Google Drive",
+      "type": "n8n-nodes-base.googleDriveTool",
+      "position": [
+        1600,
+        1160
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "f9wxaVJD1SMPeUSq",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Get a list of shared drives in Google Drive",
+        "resource": "drive",
+        "operation": "list",
+        "limit": 10,
+        "options": {}
+      },
+      "id": "64eab6dd-7511-4f3c-bdf5-25298be391d2",
+      "name": "Get many shared drives in Google Drive",
+      "type": "n8n-nodes-base.googleDriveTool",
+      "position": [
+        1780,
+        1160
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "f9wxaVJD1SMPeUSq",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message_ID', `message id that we want to reply to `, 'string') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', `reply message that we want to send`, 'string') }}",
+        "options": {}
+      },
+      "id": "65987247-d0f5-4ba8-8309-6c773e40c4c6",
+      "name": "Reply to a message in Gmail",
+      "type": "n8n-nodes-base.gmailTool",
+      "position": [
+        2440,
+        760
+      ],
+      "webhookId": "564d0d41-cbfa-45b0-9af9-90765b60105a",
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "nXZ5Rxnvo66FXzLz",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "operation": "getAll",
+        "limit": 20,
+        "options": {}
+      },
+      "id": "abb1651b-41e6-4547-a14b-38257b1b43f1",
+      "name": "Get many drafts in Gmail",
+      "type": "n8n-nodes-base.gmailTool",
+      "position": [
+        2040,
+        1180
+      ],
+      "webhookId": "dd41e03f-b056-45b2-8389-8ba5ec2e2782",
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "nXZ5Rxnvo66FXzLz",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "operation": "get",
+        "messageId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Draft_ID', `draft id of a gmail message`, 'string') }}",
+        "options": {}
+      },
+      "id": "1f71458b-436e-4a55-a620-7aa59eebcd6a",
+      "name": "Get a draft in Gmail",
+      "type": "n8n-nodes-base.gmailTool",
+      "position": [
+        2240,
+        1180
+      ],
+      "webhookId": "6cda08e0-01dc-4c99-bf01-c9562428f89b",
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "nXZ5Rxnvo66FXzLz",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', `subject of the email draft`, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', `text content of the email draft`, 'string') }}",
+        "options": {
+          "ccList": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('CC', `cc email address`, 'string') }}",
+          "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To_Email', `recipient email address`, 'string') }}"
+        }
+      },
+      "id": "dc567033-a783-45f7-bb73-beb9a4d7b0dc",
+      "name": "Create a draft in Gmail",
+      "type": "n8n-nodes-base.gmailTool",
+      "position": [
+        2440,
+        1180
+      ],
+      "webhookId": "1886deba-2b0e-4fe2-8b92-1eaa101dde01",
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "nXZ5Rxnvo66FXzLz",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "thread",
+        "limit": 20,
+        "filters": {
+          "q": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Search', `gmail search operator. To search email from a certain sender, start with from: . To search emails with a certain subject, start with subject:`, 'string') }}"
+        }
+      },
+      "id": "15d23a29-67b0-4806-9537-6d97dc9253f2",
+      "name": "Get many threads in Gmail",
+      "type": "n8n-nodes-base.gmailTool",
+      "position": [
+        2240,
+        760
+      ],
+      "webhookId": "f78a8dcd-2dec-4708-8b9e-981e6115d368",
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "nXZ5Rxnvo66FXzLz",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "thread",
+        "operation": "get",
+        "threadId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Thread_ID', `thread id of ta gmail message or conversation history`, 'string') }}",
+        "options": {}
+      },
+      "id": "eb5fa65a-2b6a-4af7-9a08-db8cf705a5e7",
+      "name": "Get a thread in Gmail",
+      "type": "n8n-nodes-base.gmailTool",
+      "position": [
+        2040,
+        980
+      ],
+      "webhookId": "f78a8dcd-2dec-4708-8b9e-981e6115d368",
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "nXZ5Rxnvo66FXzLz",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "label"
+      },
+      "id": "a587dd76-7520-4c74-9357-9b0d7976d9c0",
+      "name": "Get many labels in Gmail",
+      "type": "n8n-nodes-base.gmailTool",
+      "position": [
+        2240,
+        980
+      ],
+      "webhookId": "59ed5561-3e25-42d8-91fa-54a9ae371c81",
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "nXZ5Rxnvo66FXzLz",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', `recipient email address`, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', `subject of the email to send`, 'string') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', `email message content to be sent`, 'string') }}",
+        "options": {
+          "appendAttribution": false,
+          "ccList": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('CC', `cc email addresses (optional)`, 'string') }}"
+        }
+      },
+      "id": "08e025f8-b6da-43fb-b6dd-1fe303ed6bfa",
+      "name": "Send a message in Gmail",
+      "type": "n8n-nodes-base.gmailTool",
+      "position": [
+        2620,
+        980
+      ],
+      "webhookId": "3ef63c87-0250-40e8-94c6-b64164366891",
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "nXZ5Rxnvo66FXzLz",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sseEndpoint": "http://localhost:5678/mcp/personal-google-drive/sse"
+      },
+      "id": "1dc5197b-0aec-4498-aea5-cc0304e43b2f",
+      "name": "google drive",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "position": [
+        2120,
+        320
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Search for emails ive sent",
+        "operation": "getAll",
+        "filters": {
+          "q": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Search', `gmail search operator. To search for subject with certain keywords, use the operator Subject: `, 'string') }}",
+          "sender": "your@email.com"
+        }
+      },
+      "id": "cfc923fc-0980-451f-a7e1-ba2c45ac9152",
+      "name": "search sent emails",
+      "type": "n8n-nodes-base.gmailTool",
+      "position": [
+        2620,
+        760
+      ],
+      "webhookId": "cd12e91c-ed46-40f4-8540-6ace25c53a38",
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "nXZ5Rxnvo66FXzLz",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Get recent emails ive sent",
+        "operation": "getAll",
+        "filters": {
+          "sender": "your@email.com"
+        }
+      },
+      "id": "1d255334-f2e2-4f68-b809-8a43f47fb648",
+      "name": "Get emails sent",
+      "type": "n8n-nodes-base.gmailTool",
+      "position": [
+        2440,
+        980
+      ],
+      "webhookId": "cd12e91c-ed46-40f4-8540-6ace25c53a38",
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "nXZ5Rxnvo66FXzLz",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Search emails received",
+        "operation": "getAll",
+        "filters": {
+          "q": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Search', `keywords in the subject that we are searching for. Use google search operator. To search for keywords in the subject, start with Subject: `, 'string') }}"
+        }
+      },
+      "id": "f7107be1-dbc8-4d03-b838-7888066f063d",
+      "name": "search emails received",
+      "type": "n8n-nodes-base.gmailTool",
+      "position": [
+        2620,
+        1180
+      ],
+      "webhookId": "cd12e91c-ed46-40f4-8540-6ace25c53a38",
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "nXZ5Rxnvo66FXzLz",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "habteshbeki@gmail.com",
+          "mode": "list",
+          "cachedResultName": "habteshbeki@gmail.com"
+        },
+        "limit": "=50",
+        "timeMin": "={{ $fromAI(\"after\", \"Search events after date, time and local timezone \", \"string\") }}",
+        "timeMax": "={{ $fromAI(\"before\", \"Search events before date, time and local timezone\", \"string\") }}",
+        "options": {}
+      },
+      "id": "56a7f050-061e-48b2-b5ed-7e73d8a4a44d",
+      "name": "SearchEvent",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "position": [
+        1180,
+        1240
+      ],
+      "typeVersion": 1.3,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "JTdl485uyD3NrNNV",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "habteshbeki@gmail.com",
+          "mode": "list",
+          "cachedResultName": "habteshbeki@gmail.com"
+        },
+        "start": "={{ $fromAI(\"start\", \"Event Start date, time and local timezone\", \"string\") }}",
+        "end": "={{ $fromAI(\"end\", \"Event End date, time and local timezone\", \"string\") }}",
+        "additionalFields": {
+          "attendees": [],
+          "description": "={{ $fromAI(\"event_description\", \"The event description\", \"string\") }}",
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', `The event title`, 'string') }}"
+        }
+      },
+      "id": "08bab37f-a4a0-4e32-926a-3c4ec46e6834",
+      "name": "CreateEvent",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "position": [
+        1060,
+        1240
+      ],
+      "typeVersion": 1.3,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "JTdl485uyD3NrNNV",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Add attendees to an event",
+        "operation": "update",
+        "calendar": {
+          "__rl": true,
+          "value": "habteshbeki@gmail.com",
+          "mode": "list",
+          "cachedResultName": "habteshbeki@gmail.com"
+        },
+        "eventId": "={{ $fromAI(\"EVENT_ID\", \"id of the event that wants to be deleted\", \"string\") }}",
+        "updateFields": {
+          "attendeesUi": {
+            "values": {
+              "attendees": [
+                "={{ $fromAI('attendees0_Attendees', 'email addresses of the people that needs to be invited to the event', 'string') }}"
+              ]
+            }
+          }
+        }
+      },
+      "id": "a9ba7f00-7457-401e-805b-ab148339a41e",
+      "name": "addAttendeesToEvent",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "position": [
+        700,
+        1180
+      ],
+      "typeVersion": 1.3,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "JTdl485uyD3NrNNV",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Format date to yyyy-MM-dd'T'HH:mm:ss.SSSZZ",
+        "operation": "formatDate",
+        "date": "={{ $fromAI(\"date\", \"date string that wants to be formated\", \"string\") }}",
+        "format": "custom",
+        "customFormat": "yyyy-MM-dd'T'HH:mm:ss.SSSZZ",
+        "options": {}
+      },
+      "id": "176faecd-5209-4fd9-b646-ecbecbd57c9e",
+      "name": "Format Date Time",
+      "type": "n8n-nodes-base.dateTimeTool",
+      "position": [
+        860,
+        760
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "get current date and time",
+        "options": {}
+      },
+      "id": "d82c231f-d17b-4018-83a0-43451c6483e8",
+      "name": "get current date time",
+      "type": "n8n-nodes-base.dateTimeTool",
+      "position": [
+        700,
+        760
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "toolDescription": "Download a file or image from a URL",
+        "url": "={{ $fromAI('URL', `url to search the web, download an image or download a document`, 'string') }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "69c521f8-64ce-463a-8dff-be2038717067",
+      "name": "HTTP Download a file or image",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "position": [
+        1140,
+        760
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Webhook').item.json.body.message.from.id }}",
+        "text": "={{ $json.content }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2540,
+        80
+      ],
+      "id": "53884318-4e3f-4655-b669-3678073120c2",
+      "name": "Send a text message",
+      "webhookId": "5aec478f-c04a-4d12-9d0d-2538fe451275",
+      "credentials": {
+        "telegramApi": {
+          "id": "EJqdJUeeSdiPUYIs",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sseEndpoint": "http://localhost:5678/mcp/personal-calendar/sse"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        320
+      ],
+      "id": "abeaaf3c-1105-4b79-9e1d-cfc139f5b5e4",
+      "name": "Personal calander"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CreateEvent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Google Calendar MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeleteEvent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Google Calendar MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SearchEvent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Google Calendar MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UpdateEvent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Google Calendar MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "utility tools",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "google drive": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "personal email": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "utility tools1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get emails sent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Google Mail MCP tools",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Date Time": {
+      "ai_tool": [
+        [
+          {
+            "node": "utility tools",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "search sent emails": {
+      "ai_tool": [
+        [
+          {
+            "node": "Google Mail MCP tools",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "addAttendeesToEvent": {
+      "ai_tool": [
+        [
+          {
+            "node": "Google Calendar MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a draft in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "Google Mail MCP tools",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a thread in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "Google Mail MCP tools",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get current date time": {
+      "ai_tool": [
+        [
+          {
+            "node": "utility tools",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "search emails received": {
+      "ai_tool": [
+        [
+          {
+            "node": "Google Mail MCP tools",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a draft in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "Google Mail MCP tools",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "Google Mail MCP tools",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many drafts in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "Google Mail MCP tools",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many labels in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "Google Mail MCP tools",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many threads in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "Google Mail MCP tools",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Move file in Google Drive": {
+      "ai_tool": [
+        [
+          {
+            "node": "Google Drive MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "Google Mail MCP tools",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Share file in Google Drive": {
+      "ai_tool": [
+        [
+          {
+            "node": "Google Drive MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply to a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "Google Mail MCP tools",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file in Google Drive": {
+      "ai_tool": [
+        [
+          {
+            "node": "Google Drive MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Share folder in Google Drive": {
+      "ai_tool": [
+        [
+          {
+            "node": "Google Drive MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create folder in Google Drive": {
+      "ai_tool": [
+        [
+          {
+            "node": "Google Drive MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file in Google Drive": {
+      "ai_tool": [
+        [
+          {
+            "node": "Google Drive MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Download a file or image": {
+      "ai_tool": [
+        [
+          {
+            "node": "utility tools",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get shared drive in Google Drive": {
+      "ai_tool": [
+        [
+          {
+            "node": "Google Drive MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many shared drives in Google Drive": {
+      "ai_tool": [
+        [
+          {
+            "node": "Google Drive MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders in Google Drive": {
+      "ai_tool": [
+        [
+          {
+            "node": "Google Drive MCP",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Personal calander": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "e05f37e9-9d24-4374-821b-bdbd08e9b21c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d6fb627a5dc567e82c6db266bd8b3fb9cbbad0e55c497edb38d1fba9006b9620"
+  },
+  "id": "gDEl026t7BswHcpa",
+  "tags": []
+}
